@@ -40,7 +40,6 @@ static void wakeup_other_core(void)
 	int i;
 	u32 hartid, clusterid, cluster_enabled = 0;
 	unsigned int cur_hartid = current_hartid();
-	u32 cur_clusterid = MPIDR_AFFLVL1_VAL(cur_hartid);
 	struct sbi_scratch *scratch = sbi_hartid_to_scratch(cur_hartid);
 
 #if defined(CONFIG_PLATFORM_SPACEMIT_K1X)
@@ -86,12 +85,10 @@ static void wakeup_other_core(void)
 
 		clusterid = MPIDR_AFFLVL1_VAL(hartid);
 
-		/* we only enable snoop of cluster0 */
+		/* Enable CCI snoop for ALL clusters */
 		if (0 == (cluster_enabled & (1 << clusterid))) {
 			cluster_enabled |= 1 << clusterid;
-			if (cur_clusterid == clusterid) {
-				cci_enable_snoop_dvm_reqs(clusterid);
-			}
+			cci_enable_snoop_dvm_reqs(clusterid);
 #ifdef CONFIG_ARM_PSCI_SUPPORT
 			cpu_topology[CLUSTER_INDEX_IN_CPU_TOPOLOGY]++;
 #endif
